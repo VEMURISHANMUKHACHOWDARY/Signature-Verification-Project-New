@@ -1,4 +1,4 @@
-from flask import Flask,request, url_for, redirect, render_template
+from flask import Flask, request, url_for, redirect, render_template
 import pandas as pd
 import numpy as np
 import pickle
@@ -8,16 +8,13 @@ import os
 
 UPLOAD_FOLDER = 'static/uploads/'
 
-model = pickle.load(open('C:/Users/shanm/OneDrive/Desktop/SIGNATURE VERIFICATION WITH IMAGE PROCESSING/SIGNATURE VERIFICATION WITH IMAGE PROCESSING/model.pkl', 'rb'))
-
+model = pickle.load(open('c:/Users/shanm/OneDrive/Desktop/Signature-Verification-Project-New/SIGNATURE VERIFICATION WITH IMAGE PROCESSING/model.pkl', 'rb'))
 
 app = Flask(__name__)
-
 
 @app.route("/")
 def home():
     return render_template("home.html")
-
 
 @app.route('/login')
 def login():
@@ -29,8 +26,6 @@ def logon():
 
 @app.route("/signup")
 def signup():
-    
-    
     user = request.args.get('user','')
     name = request.args.get('name','')
     password = request.args.get('password','')
@@ -45,7 +40,6 @@ def signup():
 
 @app.route("/signin")
 def signin():
-
     mail1 = request.args.get('user','')
     password1 = request.args.get('password','')
     con = sqlite3.connect('signup.db')
@@ -68,29 +62,27 @@ def signin():
 def index():
    return render_template('index.html')
 
-
-
 @app.route('/notebook')
 def notebook():
 	return render_template('notebook.html')
 
-
 @app.route('/predict',methods=['GET','POST'])
 def predict():
     print("Entered")
-    
     print("Entered here")
-    file = request.files['files'] # fet input
+
+    file = request.files['files']  # fetch input
     filename = file.filename        
     print("@@ Input posted = ", filename)
-        
+
+    # ✅ Ensure upload folder exists
+    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
     file_path = os.path.join(UPLOAD_FOLDER, filename)
     file.save(file_path)
 
     image = cv2.imread(file_path)
-
     image_array = cv2.resize(image , (64,64))
-
     img = image_array.reshape([-1, np.product((64,64,3))])
 
     ans = model.predict(img)
@@ -99,12 +91,6 @@ def predict():
         return render_template('result.html',prediction=f'Forgery signature detected.')
     else:
         return render_template('result.html',prediction=f'Genuine signature detected')
-
-    
-        
-
-
-
 
 if __name__ == '__main__':
    app.run()
